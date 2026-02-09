@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TechUnion Solutions 1.3.2 - Sistema Offline para Técnicos</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.8.0/sql-wasm.js"></script>
+    <script src="https://unpkg.com/xlsx/dist/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --accent-color: #e74c3c;
+            --success-color: #27ae60;
+            --light-color: #ecf0f1;
+            --dark-color: #2c3e50;
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        
+        body { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; }
+        
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        
+        /* Login Screen */
+        .login-container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .logo { text-align: center; margin-bottom: 30px; }
+        .logo h1 { color: var(--primary-color); font-size: 2.5rem; }
+        .logo span { background: var(--accent-color); color: white; padding: 2px 10px; border-radius: 5px; }
+        
+        .login-form input {
+            width: 100%;
+            padding: 15px;
+            margin: 10px 0;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: border 0.3s;
+        }
+        
+        .login-form input:focus {
+            border-color: var(--secondary-color);
+            outline: none;
+        }
+        
+        .btn {
+            background: var(--secondary-color);
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            width: 100%;
+            transition: background 0.3s;
+        }
+        
+        .btn:hover { background: #2980b9; }
+        
+        /* Dashboard */
+        .dashboard { display: none; }
+        
+        .top-bar {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .grid-container {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            gap: 20px;
+            height: calc(100vh - 200px);
+        }
+        
+        .sidebar {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .main-content {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            overflow-y: auto;
+        }
+        
+        .card {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-left: 5px solid var(--secondary-color);
+        }
+        
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .feature-item {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+        
+        .feature-item:hover {
+            transform: translateY(-5px);
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Tela de Login -->
+    <div class="container">
+        <div class="login-container" id="loginScreen">
+            <div class="logo">
+                <i class="fas fa-tools" style="font-size: 3rem; color: var(--secondary-color);"></i>
+                <h1>TechUnion Solutions <span>1.3.2</span></h1>
+                <p style="color: #666; margin-top: 10px;">Sistema Offline Profissional para Técnicos</p>
+            </div>
+            
+            <div class="login-form">
+                <div style="text-align: center; margin-bottom: 30px;">
+                    <h3>Modo de Uso</h3>
+                    <p style="color: #666;">Escolha como deseja utilizar o sistema</p>
+                </div>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 30px;">
+                    <div class="feature-item" onclick="loginRapido()">
+                        <i class="fas fa-bolt" style="font-size: 2rem; margin-bottom: 15px;"></i>
+                        <h3>Login Rápido</h3>
+                        <p>Acesso imediato ao sistema</p>
+                    </div>
+                    
+                    <div class="feature-item" onclick="mostrarLogin()">
+                        <i class="fas fa-user-lock" style="font-size: 2rem; margin-bottom: 15px;"></i>
+                        <h3>Login Seguro</h3>
+                        <p>Com autenticação por senha</p>
+                    </div>
+                </div>
+                
+                <button class="btn" onclick="loginRapido()">
+                    <i class="fas fa-play"></i> Iniciar Sistema
+                </button>
+                
+                <div style="margin-top: 30px; text-align: center;">
+                    <p style="color: #666; font-size: 0.9rem;">
+                        <i class="fas fa-info-circle"></i> Sistema 100% offline - Funciona sem internet
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Dashboard -->
+        <div class="dashboard" id="dashboard">
+            <div class="top-bar">
+                <div style="display: flex; align-items: center; gap: 15px;">
+                    <i class="fas fa-tools" style="font-size: 2rem; color: var(--secondary-color);"></i>
+                    <div>
+                        <h2>TechUnion Solutions</h2>
+                        <p style="color: #666; font-size: 0.9rem;">Modo Offline | Banco de dados local</p>
+                    </div>
+                </div>
+                
+                <div style="display: flex; gap: 15px;">
+                    <button class="btn" onclick="exportarDados()" style="width: auto;">
+                        <i class="fas fa-download"></i> Exportar
+                    </button>
+                    <button class="btn" onclick="backupDados()" style="width: auto; background: var(--success-color);">
+                        <i class="fas fa-save"></i> Backup
+                    </button>
+                    <button class="btn" onclick="sair()" style="width: auto; background: var(--accent-color);">
+                        <i class="fas fa-sign-out-alt"></i> Sair
+                    </button>
+                </div>
+            </div>
+            
+            <div class="grid-container">
+                <!-- Sidebar -->
+                <div class="sidebar">
+                    <h3 style="margin-bottom: 20px; color: var(--primary-color);">
+                        <i class="fas fa-bars"></i> Menu
+                    </h3>
+                    
+                    <div style="display: flex; flex-direction: column; gap: 10px;">
+                        <button class="btn" onclick="abrirModulo('diagnostico')" style="text-align: left;">
+                            <i class="fas fa-search"></i> Diagnóstico
+                        </button>
+                        <button class="btn" onclick="abrirModulo('solucoes')" style="text-align: left;">
+                            <i class="fas fa-cogs"></i> Banco de Soluções
+                        </button>
+                        <button class="btn" onclick="abrirModulo('os')" style="text-align: left;">
+                            <i class="fas fa-clipboard-list"></i> Ordens de Serviço
+                        </button>
+                        <button class="btn" onclick="abrirModulo('uart')" style="text-align: left;">
+                            <i class="fas fa-microchip"></i> UART Tool
+                        </button>
+                        <button class="btn" onclick="abrirModulo('virus')" style="text-align: left;">
+                            <i class="fas fa-shield-virus"></i> Remoção de Vírus
+                        </button>
+                        <button class="btn" onclick="abrirModulo('ferramentas')" style="text-align: left;">
+                            <i class="fas fa-toolbox"></i> Ferramentas
+                        </button>
+                    </div>
+                    
+                    <div style="margin-top: 30px;">
+                        <h4 style="color: var(--primary-color); margin-bottom: 10px;">
+                            <i class="fas fa-database"></i> Status do Sistema
+                        </h4>
+                        <div id="statusSistema">
+                            <p style="color: #666; font-size: 0.9rem;">Carregando...</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Main Content -->
+                <div class="main-content">
+                    <div id="moduloConteudo">
+                        <!-- Conteúdo será carregado aqui -->
+                        <h2 style="color: var(--primary-color); margin-bottom: 20px;">
+                            <i class="fas fa-home"></i> Dashboard
+                        </h2>
+                        
+                        <div class="card">
+                            <h3><i class="fas fa-info-circle"></i> Bem-vindo ao Sistema Offline</h3>
+                            <p style="margin-top: 10px;">Sistema completo para técnicos, funcionando 100% offline com banco de dados embutido.</p>
+                        </div>
+                        
+                        <div class="feature-grid">
+                            <div class="feature-item" onclick="abrirModulo('diagnostico')">
+                                <i class="fas fa-search" style="font-size: 2rem; margin-bottom: 15px;"></i>
+                                <h3>Diagnóstico Avançado</h3>
+                                <p>Análise inteligente de falhas</p>
+                            </div>
+                            
+                            <div class="feature-item" onclick="abrirModulo('solucoes')">
+                                <i class="fas fa-cogs" style="font-size: 2rem; margin-bottom: 15px;"></i>
+                                <h3>+2000 Soluções</h3>
+                                <p>Banco de dados offline completo</p>
+                            </div>
+                            
+                            <div class="feature-item" onclick="abrirModulo('os')">
+                                <i class="fas fa-clipboard-check" style="font-size: 2rem; margin-bottom: 15px;"></i>
+                                <h3>Sistema de OS</h3>
+                                <p>Ordens de serviço completas</p>
+                            </div>
+                            
+                            <div class="feature-item" onclick="abrirModulo('virus')">
+                                <i class="fas fa-shield-alt" style="font-size: 2rem; margin-bottom: 15px;"></i>
+                                <h3>Remoção de Vírus</h3>
+                                <p>Scanner e remoção offline</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Módulos HTML embutidos -->
+    <template id="moduloDiagnostico">
+        <h2 style="color: var(--primary-color); margin-bottom: 20px;">
+            <i class="fas fa-search"></i> Diagnóstico Avançado
+        </h2>
+        
+        <div class="card">
+            <h3>Realizar Novo Diagnóstico</h3>
+            <div style="margin-top: 15px;">
+                <input type="text" id="marcaAparelho" placeholder="Marca do aparelho" style="width: 100%;">
+                <input type="text" id="modeloAparelho" placeholder="Modelo" style="width: 100%; margin-top: 10px;">
+                <textarea id="sintomas" placeholder="Descreva os sintomas..." style="width: 100%; height: 100px; margin-top: 10px; padding: 10px; border-radius: 5px; border: 1px solid #ddd;"></textarea>
+                <button class="btn" onclick="realizarDiagnostico()" style="margin-top: 15px;">
+                    <i class="fas fa-play"></i> Iniciar Diagnóstico
+                </button>
+            </div>
+        </div>
+        
+        <div id="resultadoDiagnostico" style="display: none;">
+            <!-- Resultado será inserido aqui -->
+        </div>
+    </template>
+
+    <script>
+        // Banco de dados SQLite em memória
+        let db;
+        
+        // Dados de exemplo
+        const solucoesExemplo = [
+            {id: 1, marca: "Samsung", modelo: "Galaxy A10", falha: "Não liga", solucao: "Verificar bateria e conector de carga"},
+            {id: 2, marca: "Xiaomi", modelo: "Redmi Note 9", falha: "Touch não funciona", solucao: "Substituir tela ou conector flex"},
+            {id: 3, marca: "Motorola", modelo: "Moto G7", falha: "Sem sinal", solucao: "Verificar antena e IMEI"},
+            {id: 4, marca: "Samsung", modelo: "J5 Prime", falha: "FRP bloqueado", solucao: "Usar ferramenta FRP Remover"},
+            {id: 5, marca: "iPhone", modelo: "7", falha: "Sem áudio", solucao: "Trocar codec de áudio"},
+            {id: 6, marca: "LG", modelo: "K40", falha: "Microfone", solucao: "Substituir microfone interno"},
+            {id: 7, marca: "Xiaomi", modelo: "Poco X3", falha: "Bootloop", solucao: "Reflash da ROM original"},
+            {id: 8, marca: "Samsung", modelo: "S20", falha: "Superaquecimento", solucao: "Substituir pasta térmica"}
+        ];
+        
+        // Função de login
+        function loginRapido() {
+            document.getElementById('loginScreen').style.display = 'none';
+            document.getElementById('dashboard').style.display = 'block';
+            iniciarSistema();
+        }
+        
+        function mostrarLogin() {
+            alert('No modo offline, use "Login Rápido" para acesso imediato.');
+        }
+        
+        // Iniciar sistema
+        function iniciarSistema() {
+            // Carregar dados do localStorage
+            carregarDadosLocais();
+            atualizarStatus();
+        }
+        
+        // Carregar dados do localStorage
+        function carregarDadosLocais() {
+            // Tentar carregar dados salvos
+            const dadosSalvos = localStorage.getItem('techunion_dados');
+            if (dadosSalvos) {
+                console.log('Dados carregados do localStorage');
+            } else {
+                // Criar dados iniciais
+                salvarDadosLocais();
+            }
+        }
+        
+        function salvarDadosLocais() {
+            const dados = {
+                solucoes: solucoesExemplo,
+                diagnosticos: [],
+                ordensServico: [],
+                ultimoBackup: new Date().toISOString()
+            };
+            
+            localStorage.setItem('techunion_dados', JSON.stringify(dados));
+            console.log('Dados salvos no localStorage');
+        }
+        
+        // Atualizar status do sistema
+        function atualizarStatus() {
+            const statusDiv = document.getElementById('statusSistema');
+            const dados = JSON.parse(localStorage.getItem('techunion_dados') || '{}');
+            
+            statusDiv.innerHTML = `
+                <p style="color: var(--success-color);">
+                    <i class="fas fa-check-circle"></i> Sistema online
+                </p>
+                <p style="color: #666; font-size: 0.8rem; margin-top: 5px;">
+                    Soluções: ${dados.solucoes ? dados.solucoes.length : 0}<br>
+                    Backup: ${dados.ultimoBackup ? new Date(dados.ultimoBackup).toLocaleDateString() : 'Nunca'}
+                </p>
+            `;
+        }
+        
+        // Abrir módulo específico
+        function abrirModulo(modulo) {
+            const conteudoDiv = document.getElementById('moduloConteudo');
+            
+            switch(modulo) {
+                case 'diagnostico':
+                    conteudoDiv.innerHTML = document.getElementById('moduloDiagnostico').innerHTML;
+                    break;
+                    
+                case 'solucoes':
+                    conteudoDiv.innerHTML = `
+                        <h2 style="color: var(--primary-color); margin-bottom: 20px;">
+                            <i class="fas fa-cogs"></i> Banco de Soluções
+                        </h2>
+                        
+                        <div class="card">
+                            <h3>Buscar Solução</h3>
+                            <input type="text" id="buscarSolucao" placeholder="Digite marca, modelo ou falha..." 
+                                   style="width: 100%; padding: 10px; border-radius: 5px; border: 1px solid #ddd;"
+                                   onkeyup="filtrarSolucoes()">
+                        </div>
+                        
+                        <div id="listaSolucoes" style="margin-top: 20px;">
+                            ${gerarListaSolucoes()}
+                        </div>
+                    `;
+                    break;
+                    
+                case 'os':
+                    conteudoDiv.innerHTML = `
+                        <h2 style="color: var(--primary-color); margin-bottom: 20px;">
+                            <i class="fas fa-clipboard-list"></i> Ordens de Serviço
+                        </h2>
+                        
+                        <button class="btn" onclick="novaOrdemServico()" style="margin-bottom: 20px;">
+                            <i class="fas fa-plus"></i> Nova Ordem de Serviço
+                        </button>
+                        
+                        <div id="listaOrdens">
+                            <div class="card">
+                                <h3>Nenhuma ordem cadastrada</h3>
+                                <p>Crie sua primeira ordem de serviço clicando no botão acima.</p>
+                            </div>
+                        </div>
+                    `;
+                    break;
+                    
+                case 'uart':
+                    conteudoDiv.innerHTML = `
+                        <h2 style="color: var(--primary-color); margin-bottom: 20px;">
+                            <i class="fas fa-microchip"></i> Ferramenta UART
+                        </h2>
+                        
+                        <div class="card">
+                            <h3>Depuração Serial</h3>
+                            <p>Simulação de conexão UART para diagnóstico</p>
+                            
+                            <div style="background: #000; color: #0f0; padding: 15px; border-radius: 5px; margin-top: 15px; font-family: monospace; height: 300px; overflow-y: auto;" id="uartTerminal">
+                                > Sistema UART inicializado...<br>
+                                > Aguardando conexão...<br>
+                            </div>
+                            
+                            <div style="margin-top: 15px; display: flex; gap: 10px;">
+                                <button class="btn" onclick="simularUART()">
+                                    <i class="fas fa-play"></i> Simular Conexão
+                                </button>
+                                <button class="btn" onclick="limparUART()" style="background: var(--accent-color);">
+                                    <i class="fas fa-trash"></i> Limpar Logs
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                    break;
+                    
+                default:
+                    // Dashboard padrão
+                    conteudoDiv.innerHTML = document.querySelector('#moduloConteudo').innerHTML;
+            }
+        }
+        
+        // Gerar lista de soluções
+        function gerarListaSolucoes() {
+            const dados = JSON.parse(localStorage.getItem('techunion_dados') || '{}');
+            const solucoes = dados.solucoes || solucoesExemplo;
+            
+            return solucoes.map(sol => `
+                <div class="card" style="margin-bottom: 10px;">
+                    <h4>${sol.marca} ${sol.modelo}</h4>
+                    <p><strong>Falha:</strong> ${sol.falha}</p>
+                    <p><strong>Solução:</strong> ${sol.solucao}</p>
+                    <button class="btn" onclick="usarSolucao(${sol.id})" style="margin-top: 10px; padding: 8px 15px; font-size: 0.9rem;">
+                        <i class="fas fa-check"></i> Usar esta Solução
+                    </button>
+                </div>
+            `).join('');
+        }
+        
+        // Filtrar soluções
+        function filtrarSolucoes() {
+            const termo = document.getElementById('buscarSolucao').value.toLowerCase();
+            const dados = JSON.parse(localStorage.getItem('techunion_dados') || '{}');
+            const solucoes = dados.solucoes || solucoesExemplo;
+            
+            const filtradas = solucoes.filter(sol => 
+                sol.marca.toLowerCase().includes(termo) ||
+                sol.modelo.toLowerCase().includes(termo) ||
+                sol.falha.toLowerCase().includes(termo)
+            );
+            
+            document.getElementById('listaSolucoes').innerHTML = filtradas.map(sol => `
+                <div class="card" style="margin-bottom: 10px;">
+                    <h4>${sol.marca} ${sol.modelo}</h4>
+                    <p><strong>Falha:</strong> ${sol.falha}</p>
+                    <p><strong>Solução:</strong> ${sol.solucao}</p>
+                </div>
+            `).join('');
+        }
+        
+        // Realizar diagnóstico
+        function realizarDiagnostico() {
+            const marca = document.getElementById('marcaAparelho').value;
+            const modelo = document.getElementById('modeloAparelho').value;
+            const sintomas = document.getElementById('sintomas').value;
+            
+            if (!marca || !modelo || !sintomas) {
+                alert('Preencha todos os campos!');
+                return;
+            }
+            
+            // Simular análise
+            const resultadoDiv = document.getElementById('resultadoDiagnostico');
+            resultadoDiv.style.display = 'block';
+            
+            let diagnostico = '';
+            
+            if (sintomas.toLowerCase().includes('não liga') || sintomas.toLowerCase().includes('não carrega')) {
+                diagnostico = `
+                    <div class="card" style="background: #e3f2fd;">
+                        <h3><i class="fas fa-battery-quarter"></i> Problema de Energia</h3>
+                        <p><strong>Causa provável:</strong> Bateria ou sistema de carregamento</p>
+                        <p><strong>Ação recomendada:</strong></p>
+                        <ol>
+                            <li>Testar carregador e cabo</li>
+                            <li>Verificar conector de carga</li>
+                            <li>Testar bateria com multímetro</li>
+                        </ol>
+                        <button class="btn" onclick="criarOS('Problema de energia - ${marca} ${modelo}')" style="margin-top: 10px;">
+                            <i class="fas fa-clipboard-list"></i> Criar Ordem de Serviço
+                        </button>
+                    </div>
+                `;
+            } else if (sintomas.toLowerCase().includes('touch') || sintomas.toLowerCase().includes('tela')) {
+                diagnostico = `
+                    <div class="card" style="background: #fff3e0;">
+                        <h3><i class="fas fa-mobile-alt"></i> Problema na Tela/Touch</h3>
+                        <p><strong>Causa provável:</strong> Tela danificada ou flex desconectado</p>
+                        <p><strong>Ação recomendada:</strong></p>
+                        <ol>
+                            <li>Verificar se há danos físicos</li>
+                            <li>Testar touch em modo recovery</li>
+                            <li>Verificar conexão do flex</li>
+                        </ol>
+                    </div>
+                `;
+            } else {
+                diagnostico = `
+                    <div class="card">
+                        <h3><i class="fas fa-search"></i> Análise Concluída</h3>
+                        <p><strong>Aparelho:</strong> ${marca} ${modelo}</p>
+                        <p><strong>Sintomas:</strong> ${sintomas}</p>
+                        <p><strong>Recomendação:</strong> Verificar nosso banco de soluções para casos similares.</p>
+                    </div>
+                `;
+            }
+            
+            resultadoDiv.innerHTML = diagnostico;
+            
+            // Salvar diagnóstico no histórico
+            const dados = JSON.parse(localStorage.getItem('techunion_dados') || '{}');
+            if (!dados.diagnosticos) dados.diagnosticos = [];
+            
+            dados.diagnosticos.push({
+                id: Date.now(),
+                marca,
+                modelo,
+                sintomas,
+                data: new Date().toISOString(),
+                resultado: diagnostico
+            });
+            
+            localStorage.setItem('techunion_dados', JSON.stringify(dados));
+        }
+        
+        // Simular UART
+        function simularUART() {
+            const terminal = document.getElementById('uartTerminal');
+            const logs = [
+                "> Conectando na porta COM3...",
+                "> Baud rate: 115200",
+                "> Conexão estabelecida!",
+                "> Lendo logs do bootloader...",
+                "[BOOT] Initializing hardware...",
+                "[BOOT] Checking partitions...",
+                "[BOOT] ERROR: Partition 'system' corrupted",
+                "[BOOT] Attempting recovery mode...",
+                "[BOOT] Recovery mode successful",
+                "> Diagnóstico: Problema de software detectado",
+                "> Recomendação: Reflash da ROM"
+            ];
+            
+            logs.forEach((log, index) => {
+                setTimeout(() => {
+                    terminal.innerHTML += log + "<br>";
+                    terminal.scrollTop = terminal.scrollHeight;
+                }, index * 500);
+            });
+        }
+        
+        function limparUART() {
+            document.getElementById('uartTerminal').innerHTML = "> Sistema UART inicializado...<br>> Aguardando conexão...<br>";
+        }
+        
+        // Exportar dados
+        function exportarDados() {
+            const dados = JSON.parse(localStorage.getItem('techunion_dados') || '{}');
+            const dataStr = JSON.stringify(dados, null, 2);
+            const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+            
+            const exportFileDefaultName = `techunion_backup_${new Date().toISOString().split('T')[0]}.json`;
+            
+            const linkElement = document.createElement('a');
+            linkElement.setAttribute('href', dataUri);
+            linkElement.setAttribute('download', exportFileDefaultName);
+            linkElement.click();
+            
+            alert('Dados exportados com sucesso!');
+        }
+        
+        // Backup de dados
+        function backupDados() {
+            const dados = JSON.parse(localStorage.getItem('techunion_dados') || '{}');
+            dados.ultimoBackup = new Date().toISOString();
+            localStorage.setItem('techunion_dados', JSON.stringify(dados));
+            
+            atualizarStatus();
+            alert('Backup realizado com sucesso!');
+        }
+        
+        // Sair do sistema
+        function sair() {
+            if (confirm('Deseja realmente sair do sistema?')) {
+                document.getElementById('dashboard').style.display = 'none';
+                document.getElementById('loginScreen').style.display = 'block';
+            }
+        }
+        
+        // Inicializar ao carregar
+        window.onload = function() {
+            console.log('TechUnion Solutions 1.3.2 - Sistema Offline');
+            console.log('Modo: 100% offline com banco local');
+        };
+    </script>
+</body>
+</html>

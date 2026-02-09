@@ -1,0 +1,42 @@
+{
+  "name": "techunion-solutions",
+  "version": "1.3.2",
+  "description": "Sistema Profissional Offline para Técnicos",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder"
+  },
+  "build": {
+    "appId": "com.techunion.solutions",
+    "productName": "TechUnion Solutions",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "**/*",
+      "!**/node_modules/*/{CHANGELOG.md,README.md,README,readme.md,readme}",
+      "!**/node_modules/*/{test,__tests__,tests,powered-test,example,examples}",
+      "!**/node_modules/*.d.ts",
+      "!**/*.iml",
+      "!{Dockerfile,.dockerignore}",
+      "!{README.md,LICENSE,.gitignore}"
+    ],
+    "win": {
+      "target": "portable",
+      "icon": "assets/icon.ico"
+    },
+    "portable": {
+      "artifactName": "TechUnion_Solutions_Portable.exe"
+    }
+  },
+  "dependencies": {
+    "sqlite3": "^5.1.6",
+    "electron-store": "^8.1.0",
+    "node-fetch": "^2.6.9"
+  },
+  "devDependencies": {
+    "electron": "^25.0.0",
+    "electron-builder": "^24.0.0"
+  }
+}

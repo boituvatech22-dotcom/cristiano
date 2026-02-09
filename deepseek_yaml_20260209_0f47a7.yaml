@@ -1,0 +1,78 @@
+version: '3.8'
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: techunion-mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-rootpassword}
+      MYSQL_DATABASE: techunion_db
+      MYSQL_USER: ${DB_USER:-techunion}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-techunion123}
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./database/techunion_db.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - techunion-network
+
+  backend:
+    build: ./backend
+    container_name: techunion-backend
+    restart: always
+    depends_on:
+      - mysql
+    environment:
+      NODE_ENV: production
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_NAME: techunion_db
+      DB_USER: ${DB_USER:-techunion}
+      DB_PASSWORD: ${DB_PASSWORD:-techunion123}
+      JWT_SECRET: ${JWT_SECRET:-your-super-secret-jwt-key-change-in-production}
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:8080}
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./backend/uploads:/app/uploads
+      - ./backend/logs:/app/logs
+    networks:
+      - techunion-network
+
+  frontend:
+    image: nginx:alpine
+    container_name: techunion-frontend
+    restart: always
+    depends_on:
+      - backend
+    ports:
+      - "8080:80"
+    volumes:
+      - ./frontend:/usr/share/nginx/html
+      - ./nginx.conf:/etc/nginx/nginx.conf
+    networks:
+      - techunion-network
+
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: techunion-phpmyadmin
+    restart: always
+    depends_on:
+      - mysql
+    environment:
+      PMA_HOST: mysql
+      PMA_PORT: 3306
+      UPLOAD_LIMIT: 100M
+    ports:
+      - "8081:80"
+    networks:
+      - techunion-network
+
+volumes:
+  mysql_data:
+
+networks:
+  techunion-network:
+    driver: bridge

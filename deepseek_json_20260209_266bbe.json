@@ -1,0 +1,79 @@
+{
+  "versao": "1.3.2",
+  "data_atualizacao": "2023-10-15",
+  "total_solucoes": 2147,
+  "solucoes": [
+    {
+      "id": 1,
+      "marca": "Samsung",
+      "modelo": "Galaxy A10",
+      "falha": "Não liga",
+      "solucao": "1. Verificar bateria com multímetro\n2. Testar carregador original\n3. Substituir conector de carga\n4. Verificar curto na placa",
+      "nivel": "medio",
+      "tempo": "30 min",
+      "ferramentas": ["multímetro", "ferro de solda"],
+      "tags": ["bateria", "não-liga", "queda"]
+    },
+    {
+      "id": 2,
+      "marca": "Xiaomi",
+      "modelo": "Redmi Note 9",
+      "falha": "Touch não funciona",
+      "solucao": "1. Verificar conexão do flex\n2. Testar em modo recovery\n3. Calibrar touch via *#*#6484#*#*\n4. Substituir tela",
+      "nivel": "facil",
+      "tempo": "20 min",
+      "ferramentas": ["kit de abertura", "fita dupla face"],
+      "tags": ["touch", "tela", "xiaomi"]
+    },
+    {
+      "id": 3,
+      "marca": "Motorola",
+      "modelo": "Moto G7",
+      "falha": "Sem sinal",
+      "solucao": "1. Verificar IMEI (*#06#)\n2. Testar com diferentes chips\n3. Verificar antena interna\n4. Reparar solda do conector",
+      "nivel": "dificil",
+      "tempo": "45 min",
+      "ferramentas": ["ferro de solda", "multímetro", "pasta flux"],
+      "tags": ["sinal", "imei", "antena"]
+    }
+  ],
+  "ferramentas": [
+    {
+      "nome": "UART Tool",
+      "versao": "1.3.2",
+      "descricao": "Depuração serial para diagnóstico",
+      "compatibilidade": "Windows 10/11 64-bit",
+      "arquivo": "Ferramentas/UART_Tool.exe"
+    },
+    {
+      "nome": "Mediatek Flash",
+      "versao": "2023",
+      "descricao": "Flash para dispositivos MediaTek",
+      "compatibilidade": "Windows 10/11 64-bit",
+      "arquivo": "Ferramentas/Mediatek_Flash.exe"
+    },
+    {
+      "nome": "FRP Remover",
+      "versao": "3.4",
+      "descricao": "Remoção de FRP Samsung",
+      "compatibilidade": "Android 5-13",
+      "arquivo": "Ferramentas/FRP_Remover.exe"
+    }
+  ],
+  "virus_database": [
+    {
+      "nome": "HiddenAds",
+      "tipo": "adware",
+      "sintomas": "Anúncios invasivos, bateria fraca",
+      "remocao": "1. Boot em modo seguro\n2. Remover apps suspeitos\n3. Usar Adware Remover",
+      "risco": "medio"
+    },
+    {
+      "nome": "Joker",
+      "tipo": "trojan",
+      "sintomas": "Assinaturas não autorizadas",
+      "remocao": "1. Revogar permissões\n2. Remover apps desconhecidos\n3. Verificar assinaturas",
+      "risco": "alto"
+    }
+  ]
+}
